@@ -1,0 +1,1 @@
+import{c as o,j as r}from"./index-Ed6fUa4r.js";import{C as s}from"./cms-page-BFgAcYhQ.js";function c(){const t=o.c(1);let e;return t[0]===Symbol.for("react.memo_cache_sentinel")?(e=r.jsx(s,{slug:"whistleblowerProtection"}),t[0]=e):e=t[0],e}export{c as WhistleblowerProtectionPage};

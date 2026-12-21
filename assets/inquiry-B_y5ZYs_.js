@@ -1,0 +1,1 @@
+import{c as i,u as n,j as o}from"./index-Ed6fUa4r.js";import{C as u}from"./cms-page-BFgAcYhQ.js";function c(){const t=i.c(4),r=n();let s;t[0]!==r?(s=r("nav.inquiry"),t[0]=r,t[1]=s):s=t[1];let e;return t[2]!==s?(e=o.jsx(u,{slug:"inquiry",crumb:s}),t[2]=s,t[3]=e):e=t[3],e}export{c as InquiryPage};

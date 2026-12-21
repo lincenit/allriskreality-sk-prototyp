@@ -1,0 +1,1 @@
+import{c as i,u as o,j as m}from"./index-Ed6fUa4r.js";import{C as n}from"./cms-page-BFgAcYhQ.js";function c(){const e=i.c(4),r=o();let s;e[0]!==r?(s=r("nav.reviews"),e[0]=r,e[1]=s):s=e[1];let t;return e[2]!==s?(t=m.jsx(n,{slug:"reviews",crumb:s}),e[2]=s,e[3]=t):t=e[3],t}export{c as ReviewsPage};

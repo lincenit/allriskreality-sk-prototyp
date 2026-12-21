@@ -1,0 +1,1 @@
+import{c as o,u as a,j as c}from"./index-Ed6fUa4r.js";import{C as m}from"./cms-page-BFgAcYhQ.js";function u(){const e=o.c(4),t=a();let r;e[0]!==t?(r=t("nav.career"),e[0]=t,e[1]=r):r=e[1];let s;return e[2]!==r?(s=c.jsx(m,{slug:"careers",crumb:r}),e[2]=r,e[3]=s):s=e[3],s}export{u as CareerPage};

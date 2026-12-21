@@ -1,0 +1,1 @@
+const e={office:"/allriskreality-sk-prototyp/images/heroes/office.jpg",broker:"/allriskreality-sk-prototyp/images/heroes/office.jpg",services:"/allriskreality-sk-prototyp/images/heroes/services.jpg",projects:"/allriskreality-sk-prototyp/images/heroes/projects.jpg",news:"/allriskreality-sk-prototyp/images/heroes/news.jpg"};export{e as H};

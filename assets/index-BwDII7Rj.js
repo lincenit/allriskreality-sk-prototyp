@@ -1,0 +1,1 @@
+import{c as r,u as n,j as m}from"./index-Ed6fUa4r.js";import{C as i}from"./cms-page-BFgAcYhQ.js";function c(){const s=r.c(4),o=n();let e;s[0]!==o?(e=o("nav.news"),s[0]=o,s[1]=e):e=s[1];let t;return s[2]!==e?(t=m.jsx(i,{slug:"news",crumb:e}),s[2]=e,s[3]=t):t=s[3],t}export{c as BlogPage};

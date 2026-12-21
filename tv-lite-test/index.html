@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>TV diagnostics - Allrisk Slovakia Reality</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0b1f5c;
+        color: #fff;
+        font: 22px/1.4 monospace;
+      }
+      #report {
+        padding: 32px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .ok {
+        color: #4ade80;
+      }
+      .fail {
+        color: #f87171;
+      }
+      .info {
+        color: #93c5fd;
+      }
+      .wait {
+        color: #facc15;
+      }
+      #root {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="report"></div>
+    <div id="root"></div>
+    <!-- A signage panel has no devtools, so this page writes on the screen what /tv-lite needs:
+         the browser, the screen, the API and whether the /tv-lite bundle mounts (hidden, #root).
+         Plain ES5 on purpose; keep every call on one short line, or prettier adds a trailing
+         comma to its arguments - ES2017 syntax that would stop an old browser parsing the page. -->
+    <script>
+      ;(function () {
+        var rows = {}
+        var MARK = { ok: '[OK]    ', fail: '[FAIL]  ', wait: '[...]   ', info: '[INFO]  ' }
+
+        function show(label, state, text) {
+          var row = rows[label]
+          if (!row) {
+            row = rows[label] = document.createElement('div')
+            document.getElementById('report').appendChild(row)
+          }
+          row.className = state
+          row.textContent = MARK[state] + label + ': ' + text
+        }
+
+        function describe(error) {
+          return String((error && (error.stack || error.message)) || error)
+        }
+
+        var errors = 0
+        window.onerror = function (message, source, lineNo, col, error) {
+          errors++
+          var where = ' (' + source + ':' + lineNo + ':' + col + ')'
+          show('JS error ' + errors, 'fail', message + where + '\n' + describe(error))
+        }
+        window.addEventListener('unhandledrejection', function (event) {
+          errors++
+          show('Promise error ' + errors, 'fail', describe(event.reason))
+        })
+
+        var win = window.innerWidth + 'x' + window.innerHeight
+        var screenText = screen.width + 'x' + screen.height + ', window ' + win
+        show('Time', 'ok', new Date().toString())
+        show('Browser', 'ok', navigator.userAgent)
+        var tizen = /Tizen ([\d.]+)/.exec(navigator.userAgent)
+        var chrome = /Chrome\/(\d+)/.exec(navigator.userAgent)
+        var engine =
+          'Tizen ' + (tizen ? tizen[1] : '-') + ', Chromium ' + (chrome ? chrome[1] : '-')
+        show('Engine', chrome && +chrome[1] >= 63 ? 'ok' : 'fail', engine + ' (/tv-lite needs 63+)')
+        show('URL', 'ok', location.href)
+        show('Screen', 'ok', screenText + ', pixel ratio ' + window.devicePixelRatio)
+
+        function parses(code) {
+          try {
+            new Function(code)
+            return true
+          } catch (e) {
+            return false
+          }
+        }
+        function list(checks) {
+          var parts = []
+          for (var name in checks) parts.push(name + (checks[name] ? ' yes' : ' NO'))
+          return parts.join(', ')
+        }
+
+        var js = {
+          'let/arrow/class': parses('let a = () => 1; class B {}'),
+          'async/await': parses('async function a() { await 1 }'),
+          '?.': parses('var a = {}; a?.b'),
+          '??': parses('var a = null ?? 1'),
+          Promise: typeof Promise !== 'undefined',
+          fetch: typeof fetch !== 'undefined',
+          ResizeObserver: typeof ResizeObserver !== 'undefined',
+        }
+        show('JavaScript', 'ok', list(js))
+
+        if (window.CSS && CSS.supports) {
+          var css = {
+            'CSS variables': CSS.supports('color', 'var(--a)'),
+            grid: CSS.supports('display', 'grid'),
+            'flex gap': CSS.supports('gap', '1px'),
+            'aspect-ratio': CSS.supports('aspect-ratio', '1'),
+            oklch: CSS.supports('color', 'oklch(50% 0.1 200)'),
+          }
+          show('CSS', 'ok', list(css))
+        } else {
+          show('CSS', 'fail', 'CSS.supports missing')
+        }
+
+        function get(url, done) {
+          var xhr = new XMLHttpRequest()
+          var started = Date.now()
+          function finish(status, body) {
+            done(status, body, Date.now() - started)
+          }
+          xhr.open('GET', url)
+          xhr.timeout = 20000
+          xhr.onload = function () {
+            finish(xhr.status, xhr.responseText)
+          }
+          xhr.onerror = function () {
+            finish(0, 'network error')
+          }
+          xhr.ontimeout = function () {
+            finish(0, 'timeout 20 s')
+          }
+          xhr.send()
+        }
+
+        var API = 'API /api/allrisk-reality-sk-properties'
+        show(API, 'wait', 'loading')
+        get(
+          '/api/allrisk-reality-sk-properties?limit=1&depth=0&select[title]=true',
+          function (status, body, ms) {
+            var total = null
+            try {
+              total = JSON.parse(body).totalDocs
+            } catch (e) {}
+            if (status === 200 && total !== null)
+              return show(API, 'ok', total + ' offers, ' + ms + ' ms')
+            var detail = 'HTTP ' + status + ', ' + ms + ' ms, ' + String(body).slice(0, 200)
+            show(API, 'fail', detail)
+          },
+        )
+
+        var image = new Image()
+        show('Image', 'wait', 'loading')
+        image.onload = function () {
+          show('Image', 'ok', 'loaded')
+        }
+        image.onerror = function () {
+          show('Image', 'fail', 'failed to load')
+        }
+        image.src = '/favicon.svg'
+
+        // The show's photo store (tv-sw.js): is the worker there, how much it holds, how much fits.
+        var CACHE = 'Photo cache'
+        function mb(bytes) {
+          return Math.round(bytes / 1048576) + ' MB'
+        }
+        function reportCache() {
+          if (!('serviceWorker' in navigator) || !window.caches) {
+            return show(CACHE, 'fail', 'no service worker - photos from network')
+          }
+          var parts = []
+          navigator.serviceWorker.getRegistration('/tv').then(function (reg) {
+            if (!reg || !reg.active) {
+              // The worker is registered by the production build only (useTvMediaCache).
+              return get('/tv-lite/index.html', function (status, html) {
+                if (html && html.indexOf('/src/tv-lite/main.tsx') !== -1) {
+                  return show(CACHE, 'info', 'dev server - the photo cache runs in the build only')
+                }
+                show(CACHE, 'wait', 'worker not active yet - open /tv-lite once')
+              })
+            }
+            caches
+              .open('tv-media-v1')
+              .then(function (cache) {
+                return cache.keys()
+              })
+              .then(function (keys) {
+                parts.push('worker active', keys.length + ' photos stored')
+                var storage = navigator.storage
+                if (!storage || !storage.estimate) return null
+                return storage.estimate()
+              })
+              .then(function (estimate) {
+                if (estimate) parts.push(mb(estimate.usage) + ' used of ' + mb(estimate.quota))
+                var storage = navigator.storage
+                if (!storage || !storage.persisted) return null
+                return storage.persisted()
+              })
+              .then(function (persisted) {
+                if (persisted !== null) parts.push(persisted ? 'persistent' : 'not persistent')
+                show(CACHE, 'ok', parts.join(', '))
+              })
+              ['catch'](function (error) {
+                show(CACHE, 'fail', describe(error))
+              })
+          })
+        }
+        show(CACHE, 'wait', 'checking')
+        reportCache()
+        setInterval(reportCache, 10000)
+
+        var SHOW = 'Show /tv-lite'
+        function waitForRender() {
+          var tries = 0
+          var timer = setInterval(function () {
+            tries++
+            var tv = document.getElementById('root').firstChild
+            if (tv && tv.childNodes.length) {
+              clearInterval(timer)
+              show(SHOW, 'ok', 'rendered with data (' + tv.childNodes.length + ' elements)')
+            } else if (tries >= 30) {
+              clearInterval(timer)
+              var why = tv ? 'running, but no data after 30 s' : 'nothing rendered after 30 s'
+              show(SHOW, 'fail', why)
+            }
+          }, 1000)
+        }
+        function failImport(error) {
+          show(SHOW, 'fail', describe(error))
+        }
+
+        show(SHOW, 'wait', 'loading /tv-lite/index.html')
+        get('/tv-lite/index.html', function (status, html) {
+          var polyfill = /id="vite-legacy-polyfill" src="([^"]+)"/.exec(html)
+          var entry = /id="vite-legacy-entry" data-src="([^"]+)"/.exec(html)
+          if (html.indexOf('/src/tv-lite/main.tsx') !== -1) {
+            return show(SHOW, 'info', 'dev server - the legacy build only exists after vite build')
+          }
+          if (status !== 200 || !polyfill || !entry) {
+            return show(SHOW, 'fail', 'HTTP ' + status + ', scripts not found in the HTML')
+          }
+          var script = document.createElement('script')
+          script.src = polyfill[1]
+          script.onerror = function () {
+            show(SHOW, 'fail', 'failed to load ' + polyfill[1])
+          }
+          script.onload = function () {
+            show(SHOW, 'wait', 'starting ' + entry[1])
+            System.import(entry[1]).then(waitForRender)['catch'](failImport)
+          }
+          document.body.appendChild(script)
+        })
+      })()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="sk">
+  <head><script>// Nová verzia prototypu sa ukáže sama (2026-12-15, používateľ): otvorená karta beží zo starého kódu
+// a GitHub Pages necháva súbory 10 minút v cache. Pri otvorení, prechode na inú stránku a návrate
+// do karty sa porovná version.json; ak je online novšia verzia, stránka sa načíta nanovo.
+;(() => {
+  const B = '/allriskreality-sk-prototyp/'
+  const MINE = '20261221133832'
+  const PARAM = 'nacitane'
+  const KEY = 'prototyp-obnovene'
+  const here = new URL(location.href)
+  if (here.searchParams.has(PARAM)) {
+    here.searchParams.delete(PARAM)
+    history.replaceState(history.state, '', here)
+  }
+  const fetchRaw = window.fetch.bind(window)
+  // Rozpísaný formulár sa obnovením nezahodí, počká sa na ďalší prechod.
+  const writing = () => [...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=hidden]), textarea')].some((i) => i.value)
+  let last = 0
+  const check = async (keepForm) => {
+    if (Date.now() - last < 3000) return
+    last = Date.now()
+    try {
+      const { v } = await (await fetchRaw(`${B}version.json?t=${Date.now()}`, { cache: 'no-store' })).json()
+      // Raz na verziu: keby server ešte dával starú stránku, neobnovuje sa dokola.
+      if (!v || v === MINE || sessionStorage.getItem(KEY) === v || (keepForm && writing())) return
+      sessionStorage.setItem(KEY, v)
+      const to = new URL(location.href)
+      to.searchParams.set(PARAM, v)
+      location.replace(to)
+    } catch {}
+  }
+  check()
+  let path = location.pathname
+  setInterval(() => { if (location.pathname !== path) { path = location.pathname; check() } }, 300)
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check(true))
+  window.addEventListener('pageshow', (e) => e.persisted && check(true))
+})()
+</script><script>// Web nemá za sebou CMS: každé čítanie /api ide zo statickej kópie (api-data),
+// odoslanie formulára len odpovie „prijaté" a nikam nič nepošle.
+;(() => {
+  const B = '/allriskreality-sk-prototyp/'
+  let manifest
+  const load = () => (manifest ||= origFetch(B + 'api-data/manifest.json', { cache: 'no-cache' }).then((r) => r.json()))
+  const origFetch = window.fetch.bind(window)
+  const json = (body, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+
+  window.fetch = async (input, init) => {
+    const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const url = new URL(raw, location.href)
+    if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return origFetch(input, init)
+    const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase()
+    if (method !== 'GET') return json({ ok: true, message: 'Odoslané (prototyp, nič sa neodoslalo).' })
+    const file = (await load())[url.pathname + url.search]
+    if (file) return origFetch(B + 'api-data/' + file, { cache: 'no-cache' })
+    // Vyhľadávanie ponúk sa pýta podľa filtrov a výrezu mapy, to kópia nemá: ukáže všetky ponuky.
+    if (url.pathname.endsWith('-properties')) {
+      const m = await load()
+      const all = Object.keys(m).find((k) => k.startsWith(url.pathname + '?') && k.includes('limit=9&'))
+      if (all) return origFetch(B + 'api-data/' + m[all], { cache: 'no-cache' })
+    }
+    return json({ docs: [], totalDocs: 0, limit: 0, page: 1, totalPages: 0, hasNextPage: false, hasPrevPage: false })
+  }
+})()
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <!-- One head for every site: favicon, title rule (`documentTitle`), Open Graph. The
+         canonical, og:url and og:image come with the site's final address. -->
+    <link rel="icon" type="image/svg+xml" href="/allriskreality-sk-prototyp/favicon.svg" />
+    <link rel="apple-touch-icon" href="/allriskreality-sk-prototyp/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0046c8" />
+    <title>Allrisk Slovakia Reality</title>
+    <meta
+      name="description"
+      content="Realitná kancelária Allrisk Slovakia Reality &amp; Financie, s.r.o. - predaj, prenájom a výkup bytov, domov, pozemkov aj komerčných nehnuteľností na Slovensku."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Allrisk Slovakia Reality" />
+    <meta property="og:locale" content="sk_SK" />
+    <meta property="og:title" content="Allrisk Slovakia Reality" />
+    <meta
+      property="og:description"
+      content="Realitná kancelária Allrisk Slovakia Reality &amp; Financie, s.r.o. - predaj, prenájom a výkup bytov, domov, pozemkov aj komerčných nehnuteľností na Slovensku."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="/allriskreality-sk-prototyp/assets/index-Ed6fUa4r.js"></script>
+    <link rel="stylesheet" crossorigin href="/allriskreality-sk-prototyp/assets/index-3yPCN9Yv.css">
+  <meta name="robots" content="noindex"></head>
+  <body>
+    <!-- Forwards /tv-lite and /tv-lite-test to their own page (TV signage) -->
+    <script>
+      var tvLite = /^\/(tv-lite(-test)?)\/?$/.exec(location.pathname)
+      if (tvLite) location.replace('/' + tvLite[1] + '/index.html' + location.search)
+    </script>
+    <div id="root"></div>
+  </body>
+</html>

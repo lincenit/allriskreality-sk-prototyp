@@ -1,0 +1,1 @@
+import{c as i,u as o,j as c}from"./index-Ed6fUa4r.js";import{C as m}from"./cms-page-BFgAcYhQ.js";function a(){const e=i.c(4),r=o();let s;e[0]!==r?(s=r("nav.services"),e[0]=r,e[1]=s):s=e[1];let t;return e[2]!==s?(t=c.jsx(m,{slug:"services",crumb:s}),e[2]=s,e[3]=t):t=e[3],t}export{a as ServicesPage};

@@ -1,0 +1,1 @@
+import{c as r,u as c,j as m}from"./index-Ed6fUa4r.js";import{C as i}from"./cms-page-BFgAcYhQ.js";function u(){const t=r.c(4),o=c();let s;t[0]!==o?(s=o("nav.projects"),t[0]=o,t[1]=s):s=t[1];let e;return t[2]!==s?(e=m.jsx(i,{slug:"projects",crumb:s}),t[2]=s,t[3]=e):e=t[3],e}export{u as ProjectsPage};

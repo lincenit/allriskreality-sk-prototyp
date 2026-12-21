@@ -1,0 +1,1 @@
+import{c as s,j as t}from"./index-Ed6fUa4r.js";import{C as r}from"./cms-page-BFgAcYhQ.js";function c(){const e=s.c(1);let o;return e[0]===Symbol.for("react.memo_cache_sentinel")?(o=t.jsx(r,{slug:"cookiesInfo"}),e[0]=o):o=e[0],o}export{c as CookiesPage};

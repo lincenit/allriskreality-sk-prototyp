@@ -1,0 +1,1 @@
+import{c as r,j as t}from"./index-Ed6fUa4r.js";import{C as c}from"./cms-page-BFgAcYhQ.js";function m(){const o=r.c(1);let e;return o[0]===Symbol.for("react.memo_cache_sentinel")?(e=t.jsx(c,{slug:"privacyPolicy"}),o[0]=e):e=o[0],e}export{m as PrivacyPolicyPage};

@@ -1,0 +1,1 @@
+import{c as r,u,j as a}from"./index-Ed6fUa4r.js";import{C as m}from"./cms-page-BFgAcYhQ.js";function c(){const t=r.c(4),o=u();let s;t[0]!==o?(s=o("nav.about"),t[0]=o,t[1]=s):s=t[1];let e;return t[2]!==s?(e=a.jsx(m,{slug:"about",crumb:s}),t[2]=s,t[3]=e):e=t[3],e}export{c as AboutPage};

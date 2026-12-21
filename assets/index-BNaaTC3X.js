@@ -1,0 +1,1 @@
+import{c,u as n,j as r}from"./index-Ed6fUa4r.js";import{C as a}from"./cms-page-BFgAcYhQ.js";function u(){const t=c.c(4),o=n();let s;t[0]!==o?(s=o("nav.contacts"),t[0]=o,t[1]=s):s=t[1];let e;return t[2]!==s?(e=r.jsx(a,{slug:"contacts",crumb:s}),t[2]=s,t[3]=e):e=t[3],e}export{u as ContactPage};

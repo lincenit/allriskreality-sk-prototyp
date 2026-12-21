@@ -1,0 +1,1 @@
+import{c as o,u as i,j as m}from"./index-Ed6fUa4r.js";import{C as f}from"./cms-page-BFgAcYhQ.js";function u(){const e=o.c(4),s=i();let t;e[0]!==s?(t=s("nav.offer"),e[0]=s,e[1]=t):t=e[1];let r;return e[2]!==t?(r=m.jsx(f,{slug:"offerProperty",crumb:t}),e[2]=t,e[3]=r):r=e[3],r}export{u as NabizimPage};

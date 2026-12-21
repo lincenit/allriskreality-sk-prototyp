@@ -1,0 +1,1 @@
+import{c as o,j as s}from"./index-Ed6fUa4r.js";import{C as m}from"./cms-page-BFgAcYhQ.js";function n(){const t=o.c(1);let e;return t[0]===Symbol.for("react.memo_cache_sentinel")?(e=s.jsx(m,{slug:"documents"}),t[0]=e):e=t[0],e}export{n as DocumentsPage};
